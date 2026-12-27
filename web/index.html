@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10172a">
+  <meta name="description" content="ROOMIX — entra nelle conversazioni, trova la tua stanza.">
+  <title>ROOMIX — Le conversazioni prendono spazio</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="ROOMIX home">
+        <span class="brand-mark">R</span>
+        <span>ROOMIX</span>
+      </a>
+      <span class="prototype-tag">ANTEPRIMA</span>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">IL TUO SPAZIO. LE TUE CONVERSAZIONI.</p>
+          <h1>Entra. Conosci.<br><span>Condividi.</span></h1>
+          <p class="hero-description">Scegli una stanza, incontra persone e parla nella tua lingua. ROOMIX è in fase di sviluppo.</p>
+          <form id="entry-form" class="entry-form">
+            <label for="nickname">Scegli un nickname</label>
+            <div class="entry-controls">
+              <input id="nickname" name="nickname" maxlength="24" minlength="2" autocomplete="nickname" placeholder="Il tuo nickname" required>
+              <button type="submit">Entra <span aria-hidden="true">→</span></button>
+            </div>
+            <p class="form-hint" id="entry-message" aria-live="polite">Anteprima locale: non stai ancora entrando in una chat pubblica.</p>
+          </form>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orb orb-one"></div>
+          <div class="orb orb-two"></div>
+          <div class="orb orb-three"></div>
+          <div class="orbit-card"><span class="pulse"></span><strong>ROOMIX</strong><small>La conversazione inizia qui</small></div>
+        </div>
+      </section>
+
+      <section class="rooms-section" aria-labelledby="rooms-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">ESPLORA</p><h2 id="rooms-title">Scegli la tua stanza</h2></div>
+          <span class="section-note">Seleziona una categoria</span>
+        </div>
+        <div class="room-grid">
+          <button class="room-card room-blue" data-room="Pubbliche">
+            <span class="room-icon">◎</span><span class="room-title">Pubbliche</span><span class="room-subtitle">Conversazioni aperte</span>
+          </button>
+          <button class="room-card room-red" data-room="Area 18+">
+            <span class="room-icon">＋</span><span class="room-title">Area 18+</span><span class="room-subtitle">Accesso con regole e verifiche</span>
+          </button>
+          <button class="room-card room-private" data-room="Private">
+            <span class="room-icon">◇</span><span class="room-title">Private</span><span class="room-subtitle">Accesso su invito</span>
+          </button>
+          <button class="room-card room-world" data-room="Internazionali">
+            <span class="room-icon">⌘</span><span class="room-title">Internazionali</span><span class="room-subtitle">Lingue e culture diverse</span>
+          </button>
+          <button class="room-card room-live" data-room="Video live">
+            <span class="room-icon">◉</span><span class="room-title">Video live</span><span class="room-subtitle">Stanze in diretta</span>
+          </button>
+        </div>
+        <p class="selection-message" id="room-message" aria-live="polite">Le stanze sono mostrate in anteprima. I servizi online saranno collegati nelle prossime fasi.</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>© <span id="year"></span> ROOMIX</span>
+      <span>Prototipo in sviluppo · Nessuna chat reale attiva</span>
+    </footer>
+  </div>
+</body>
+</html>
