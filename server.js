@@ -8,6 +8,18 @@ const WEB = path.join(ROOT, "web");
 const PORT = Number(process.env.PORT || 3000);
 const MAX_HISTORY = 50;
 const MAX_MESSAGE = 700;
+const MAX_MEDIA_BYTES = 5 * 1024 * 1024;
+const demoProfiles = [
+  {id:"demo-giulia",name:"Giulia",age:28,city:"Bari",avatar:"G",color:"#d85c91",bio:"Musica, viaggi e chiacchiere. Profilo virtuale di prova."},
+  {id:"demo-martina",name:"Martina",age:32,city:"Roma",avatar:"M",color:"#8c72d8",bio:"Cinema, libri e nuove conoscenze. Profilo virtuale di prova."},
+  {id:"demo-sara",name:"Sara",age:25,city:"Lecce",avatar:"S",color:"#d58b54",bio:"Mare, cucina e risate. Profilo virtuale di prova."},
+  {id:"demo-elena",name:"Elena",age:35,city:"Milano",avatar:"E",color:"#438eaa",bio:"Viaggi e fotografia. Profilo virtuale di prova."},
+  {id:"demo-alessio",name:"Alessio",age:30,city:"Napoli",avatar:"A",color:"#458f76",bio:"Sport e musica. Profilo virtuale di prova."},
+  {id:"demo-luca",name:"Luca",age:27,city:"Taranto",avatar:"L",color:"#ad7848",bio:"Serie TV e gaming. Profilo virtuale di prova."}
+];
+const privateHistories = new Map();
+const privateKey = (a,b) => [a,b].sort().join("::");
+const demoReplies = ["Ahah, questa non me l’aspettavo 😄","Capito! Raccontami meglio.","Ci sta, anche a me piace parlare senza fretta.","Che musica ascolti di solito?","Interessante 🙂 Da quanto tempo?","Io intanto mi prendo un caffè ☕","Bella domanda! Tu cosa ne pensi?","Sì, capisco cosa intendi.","Mi hai fatto sorridere 😂"];
 const MIME = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".json":"application/json; charset=utf-8", ".svg":"image/svg+xml" };
 
 const ROOM_GROUPS = [
@@ -62,17 +74,61 @@ const server = http.createServer((req, res) => {
   });
 });
 
-const wss = new WebSocketServer({ server, maxPayload:16 * 1024 });
+const wss = new WebSocketServer({ server, maxPayload:7 * 1024 * 1024 });
 wss.on("connection", ws => {
   let lastMessageAt = 0;
   clients.set(ws, { nickname:"", room:"" });
   send(ws, { type:"hello", groups:ROOM_GROUPS, rooms:ROOMS });
+  send(ws, { type:"demo_profiles", profiles:demoProfiles });
   ws.on("message", raw => {
     let data;
     try { data = JSON.parse(raw.toString()); }
     catch { return send(ws, { type:"error", message:"Richiesta non valida." }); }
     const client = clients.get(ws);
     if (!client) return;
+    if (data.type === "private_open") {
+      const peer = demoProfiles.find(p => p.id === data.peerId);
+      if (!peer || !client.nickname) return send(ws, { type:"error", message:"Profilo di prova non disponibile." });
+      client.privatePeer = peer.id;
+      const key = privateKey(client.nickname, peer.id);
+      if (!privateHistories.has(key)) privateHistories.set(key, []);
+      send(ws, { type:"private_opened", peer, history:privateHistories.get(key) });
+      return;
+    }
+    if (data.type === "private_message") {
+      const peer = demoProfiles.find(p => p.id === client.privatePeer);
+      if (!peer || !client.nickname) return send(ws, { type:"error", message:"Apri prima una conversazione privata." });
+      const now = Date.now();
+      if (now - lastMessageAt < 500) return send(ws, { type:"error", message:"Aspetta un momento prima di inviare." });
+      lastMessageAt = now;
+      const text = safeText(data.text, MAX_MESSAGE);
+      const media = data.media && typeof data.media === "object" ? data.media : null;
+      if (!text && !media) return;
+      if (media) {
+        const allowed = ["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm"];
+        if (!allowed.includes(media.mime) || typeof media.data !== "string" || media.data.length > MAX_MEDIA_BYTES * 1.4 || !media.data.startsWith("data:"+media.mime+";base64,"))
+          return send(ws, { type:"error", message:"File non valido o troppo grande (massimo 5 MB). Formati: JPG, PNG, WEBP, GIF, MP4, WEBM." });
+      }
+      const key = privateKey(client.nickname, peer.id);
+      if (!privateHistories.has(key)) privateHistories.set(key, []);
+      const history = privateHistories.get(key);
+      const message = { nickname:client.nickname, text, media, at:now, fromMe:true };
+      history.push(message); if (history.length > 60) history.shift();
+      send(ws, { type:"private_message", message });
+      const delay = 2200 + Math.floor(Math.random()*4800);
+      setTimeout(() => {
+        if (ws.readyState !== WebSocket.OPEN || clients.get(ws)?.privatePeer !== peer.id) return;
+        send(ws, { type:"private_typing", peerId:peer.id, typing:true });
+        setTimeout(() => {
+          if (ws.readyState !== WebSocket.OPEN || clients.get(ws)?.privatePeer !== peer.id) return;
+          const reply = { nickname:peer.name, text:demoReplies[Math.floor(Math.random()*demoReplies.length)], at:Date.now(), fromDemo:true, demo:true };
+          history.push(reply); if (history.length > 60) history.shift();
+          send(ws, { type:"private_typing", peerId:peer.id, typing:false });
+          send(ws, { type:"private_message", message:reply });
+        }, 900);
+      }, delay);
+      return;
+    }
     if (data.type === "join") {
       const nickname = safeText(data.nickname, 24);
       const room = safeText(data.room, 48);
