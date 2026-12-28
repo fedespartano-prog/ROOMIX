@@ -1,45 +1,47 @@
 # ROOMIX
 
-ROOMIX è una piattaforma social di conversazione progettata per web e Android. Il progetto parte da una base originale e modulare: nessun codice, marchio o contenuto proprietario di altri servizi viene copiato.
+ROOMIX è una piattaforma di conversazione originale, progettata per web e Android.
 
-## Stato del progetto
+## Stato attuale: beta tecnica della chat testuale
 
-**Fase iniziale — fondazione e prototipo web.**
+Il repository ora include:
+- Interfaccia web responsive con ingresso tramite nickname.
+- Quattro stanze pubbliche: Generale, Internazionale, Musica e Tempo libero.
+- Chat in tempo reale via WebSocket.
+- Indicatore connessione e numero di utenti presenti.
+- Cronologia volatile limitata agli ultimi 50 messaggi per stanza.
+- Manifest PWA, service worker e icona per l'installazione dalla schermata Home.
+- Configurazione Render gratuita (render.yaml) e istruzioni in docs/DEPLOY-BETA.md.
 
-La prima versione contiene una UI dimostrativa responsive. Non è ancora collegata a un server: nickname, stanze e messaggi mostrati nel prototipo non vengono condivisi con altri utenti e non costituiscono un servizio di chat reale.
+**La beta non è ancora pubblicata.** Per renderla raggiungibile da altri bisogna collegare il repository a un servizio di hosting e completare il deploy. Vedi la guida.
 
-## Funzioni previste
+## Avvio locale
 
-- Ingresso rapido con nickname, senza password per gli utenti ordinari.
-- Stanze pubbliche, private su invito, internazionali e aree soggette a regole specifiche.
-- Chat in tempo reale e traduzione dei messaggi, con visualizzazione dell'originale.
-- Videochat e stanze live.
-- Ruoli separati: proprietario, moderatori autorizzati e utenti.
-- Strumenti di segnalazione, moderazione e sicurezza.
-- Interfaccia web e successiva applicazione Android.
+Richiede Node.js 20 o superiore.
 
-## Principi di progetto
+```bash
+npm install
+npm start
+```
 
-1. **Privacy:** raccogliere solo i dati necessari e spiegare chiaramente cosa viene trattato e per quanto tempo.
-2. **Sicurezza:** autenticazione amministrativa robusta, autorizzazioni lato server, protezione anti-abuso e registri di audit.
-3. **Nessuna sorveglianza nascosta:** gli accessi amministrativi ai dati devono essere autorizzati, limitati e tracciabili.
-4. **Costi sotto controllo:** nessun servizio a pagamento o API a consumo va attivato senza approvazione esplicita. Le soglie e i limiti devono essere configurabili.
-5. **Trasparenza:** non promettere anonimato assoluto, cancellazione istantanea da ogni sistema o blocco totale degli screenshot.
+Aprire http://localhost:3000. Per provare la chat in tempo reale, aprire la stessa pagina in due browser o dispositivi collegati allo stesso server.
 
-## Struttura
+## Limiti importanti
 
-- `web/` — prototipo web statico.
-- `docs/` — architettura, sicurezza e piano di sviluppo.
-- `android/` — destinazione prevista per l'app Android; verrà inizializzata in una fase successiva.
+Questa è una beta tecnica, non un servizio pronto per uso pubblico su larga scala:
+- I messaggi sono in memoria e si perdono al riavvio o alla sospensione del server.
+- I nickname non sono account verificati e non garantiscono identità.
+- Non sono ancora implementati moderazione, segnalazioni, blocchi, ruoli, login proprietario o MFA.
+- Stanze private protette, verifica dell'età e area 18+, traduzione e videochat non sono attive.
+- Non usare dati personali o sensibili e non presentare la beta come servizio sicuro o definitivo.
 
-## Avvio del prototipo
+## Costi e hosting
 
-Aprire `web/index.html` in un browser moderno. Non richiede installazione di dipendenze.
+La configurazione proposta usa il piano gratuito Render. Il piano può sospendere il servizio dopo inattività e ha limiti di utilizzo; Render dichiara che il traffico oltre le quote incluse può generare costi. Non aggiungere carta, upgrade o componenti a pagamento. Se il pannello mostra un costo o richiede un metodo di pagamento, fermare la procedura.
 
-## Prima di un rilascio pubblico
+## Principi
 
-Serviranno almeno: backend, database, autenticazione amministrativa con MFA, moderazione, policy privacy e termini d'uso, controlli di sicurezza, test di carico e valutazione dei costi di hosting e traffico.
-
-## Licenza
-
-La licenza del progetto verrà definita prima della distribuzione. Fino ad allora, la pubblicazione del repository non concede automaticamente diritti di riutilizzo del codice.
+- Nessuna attivazione di servizi a pagamento senza consenso esplicito.
+- Nessuna sorveglianza nascosta o backdoor.
+- Permessi amministrativi da implementare e verificare lato server.
+- Informativa privacy, termini e conservazione dati da definire prima di un rilascio pubblico.
