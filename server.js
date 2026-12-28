@@ -124,7 +124,7 @@ wss.on("connection", ws => {
         send(ws, { type:"private_typing", peerId:peer.id, typing:true });
         setTimeout(() => {
           if (ws.readyState !== WebSocket.OPEN || clients.get(ws)?.privatePeer !== peer.id) return;
-          const asksPhoto = /foto|immagine|selfie|mandami|fammi vedere/i.test(text);
+          const asksPhoto = /foto|immagine|selfie|ritratto/i.test(text);
           const asksVideo = /video|filmato|clip/i.test(text);
           const reply = { nickname:peer.name, text:asksPhoto ? "Te la preparo 😊 (immagine fotorealistica generata al momento)." : asksVideo ? "Per ora posso mandarti foto generate; il video continuo non è ancora disponibile." : demoReplies[Math.floor(Math.random()*demoReplies.length)], at:Date.now(), fromDemo:true, demo:true };
           if (asksPhoto) reply.media = { kind:"image", url:photoUrl(peer, text.replace(/mandami|fammi vedere|una foto|una immagine|un selfie/ig,"").trim()), name:"foto-generata.jpg" };
