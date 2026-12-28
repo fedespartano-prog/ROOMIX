@@ -6,4 +6,13 @@
 <div class="hero-art" aria-hidden="true"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="orb orb-three"></div><div class="orbit-card"><span class="pulse"></span><strong>ROOMIX</strong><small>La conversazione inizia qui</small></div></div></section>
 <section class="chat-section hidden" id="chat-panel"><div class="chat-head"><div><p class="eyebrow">STANZA ATTIVA</p><h2 id="active-room">Generale</h2></div><div class="chat-actions"><span id="online-count">0 online</span><button id="leave-button" class="secondary-button" type="button">Esci</button></div></div><div id="messages" class="messages" role="log" aria-live="polite" aria-label="Messaggi della stanza"><p class="empty-state">Caricamento messaggi…</p></div><form id="message-form" class="message-form"><input id="message-input" maxlength="700" placeholder="Scrivi un messaggio…" autocomplete="off" required><button type="submit">Invia</button></form><p class="form-hint">Beta: i messaggi sono temporanei in memoria e possono sparire quando il server si riavvia. Non condividere dati sensibili.</p></section>
 <section class="rooms-section" id="room-info"><div class="section-heading"><div><p class="eyebrow">ROOMIX BETA</p><h2>Stanze disponibili</h2></div></div><div class="room-grid"><div class="room-card room-blue"><span class="room-icon">◎</span><span class="room-title">Generale</span><span class="room-subtitle">Conversazioni aperte</span></div><div class="room-card room-world"><span class="room-icon">⌘</span><span class="room-title">Internazionale</span><span class="room-subtitle">Incontra persone</span></div><div class="room-card room-private"><span class="room-icon">♫</span><span class="room-title">Musica</span><span class="room-subtitle">Parla di musica</span></div><div class="room-card room-live"><span class="room-icon">✦</span><span class="room-title">Tempo libero</span><span class="room-subtitle">Interessi e hobby</span></div></div><p class="selection-message">Area 18+, stanze private, videochat, traduzione e strumenti admin non sono attivi in questa beta.</p></section></main>
+<nav class="room-dock hidden" id="room-dock" aria-label="Collegamento rapido alle stanze">
+  <span class="dock-label">CAMBIA STANZA</span>
+  <div class="dock-list">
+    <button type="button" class="dock-room active" data-room="Generale">Generale</button>
+    <button type="button" class="dock-room" data-room="Internazionale">Internazionale</button>
+    <button type="button" class="dock-room" data-room="Musica">Musica</button>
+    <button type="button" class="dock-room" data-room="Tempo libero">Tempo libero</button>
+  </div>
+</nav>
 <footer class="footer"><span>© <span id="year"></span> ROOMIX</span><span>Beta pubblica · Chat testuale</span></footer></div></body></html>
