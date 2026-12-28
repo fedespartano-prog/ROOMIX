@@ -5,9 +5,9 @@ function connect(){const ws=new WebSocket((location.protocol==="https:"?"wss://"
 function handle(d){
  if(d.type==="demo_profiles"){state.profiles=d.profiles||[];renderProfiles();return}
  if(d.type==="private_opened"){state.peer=d.peer;state.history=d.history||[];$("#chat-head").innerHTML="";const av=avatar(d.peer);const name=document.createElement("b");name.textContent=d.peer.name+" · "+d.peer.age;const sub=document.createElement("small");sub.textContent=d.peer.city+" · PROFILO VIRTUALE SIMULATO";$("#chat-head").append(av,name,sub);renderMessages();document.querySelectorAll(".profile").forEach(x=>x.classList.toggle("active",x.dataset.id===d.peer.id));return}
- if(d.type==="private_message"){if(state.peer&&d.message.nickname===state.peer.name){state.history.push(d.message);renderMessages()}return}
+ if(d.type==="private_message"){if(state.peer&&(d.message.nickname===state.peer.name||d.message.nickname===state.nickname)){state.history.push(d.message);renderMessages()}return}
  if(d.type==="private_typing"){$("#typing").textContent=d.typing?(state.peer?.name+" sta scrivendo…"):"";return}
- if(d.type==="error")$("#notice").textContent=d.message;
+ if(d.type==="error"){const n=$("#chat-notice");if(n)n.textContent=d.message;$("#notice").textContent=d.message;}
 }
 function avatar(p){const a=document.createElement("span");a.className="avatar";a.style.background=p.color;a.textContent=p.avatar;return a}
 function renderProfiles(){const root=$("#profiles");root.replaceChildren();state.profiles.forEach(p=>{const b=document.createElement("button");b.className="profile";b.dataset.id=p.id;b.append(avatar(p));const info=document.createElement("span");const name=document.createElement("b");name.textContent=p.name+" · "+p.age;const city=document.createElement("small");city.textContent=p.city+" · SIMULAZIONE";info.append(name,city);b.append(info);b.onclick=()=>openPeer(p);root.append(b)})}
