@@ -107,14 +107,14 @@ wss.on("connection", ws => {
       let media = data.media && typeof data.media === "object" ? data.media : null;
       if (!text && !media) return;
       if (media) {
-        const allowed = ["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm"];
+        const allowed = ["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","audio/webm","audio/ogg","audio/mp4","audio/mpeg"];
         if (!allowed.includes(media.mime) || typeof media.data !== "string" || media.data.length > MAX_MEDIA_BYTES * 1.4 || !media.data.startsWith("data:"+media.mime+";base64,"))
-          return send(ws, { type:"error", message:"File non valido o troppo grande (massimo 5 MB). Formati: JPG, PNG, WEBP, GIF, MP4, WEBM." });
+          return send(ws, { type:"error", message:"File non valido o troppo grande (massimo 5 MB). Formati: JPG, PNG, WEBP, GIF, MP4, WEBM, audio WEBM/OGG/MP3." });
       }
       const key = privateKey(client.nickname, peer.id);
       if (!privateHistories.has(key)) privateHistories.set(key, []);
       const history = privateHistories.get(key);
-      if (media) media = { kind:media.mime.startsWith("video/") ? "video" : "image", url:media.data, name:safeText(media.name, 100) || "allegato" };
+      if (media) media = { kind:media.mime.startsWith("video/") ? "video" : media.mime.startsWith("audio/") ? "audio" : "image", url:media.data, name:safeText(media.name, 100) || "allegato" };
       const message = { nickname:client.nickname, text, media, at:now, fromMe:true };
       history.push(message); if (history.length > 60) history.shift();
       send(ws, { type:"private_message", message });
