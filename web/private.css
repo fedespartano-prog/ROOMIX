@@ -12,3 +12,4 @@
 .video-window>p{margin:0;padding:0 14px 14px;color:#95a3ba;font-size:10px;text-align:center}
 @keyframes virtual-idle{from{transform:scale(1.015) translateY(2px)}to{transform:scale(1.06) translateY(-3px)}}
 @media(max-width:650px){.call-start{padding:8px;font-size:10px}.video-window{max-width:380px}}
+.voice-record{width:42px;height:42px;border:1px solid #ffffff25;border-radius:10px;background:#1a2943;color:white;font-size:19px;cursor:pointer}.voice-record.recording{background:#d52c4e;animation:voice-pulse 1s infinite alternate}.bubble audio{display:block;max-width:100%;width:260px;margin-top:8px}@keyframes voice-pulse{to{box-shadow:0 0 0 5px #d52c4e33}}@media(max-width:650px){.voice-record{width:36px;height:38px;font-size:16px}}
