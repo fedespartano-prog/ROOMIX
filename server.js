@@ -20,6 +20,7 @@ const demoProfiles = [
 const privateHistories = new Map();
 const privateKey = (a,b) => [a,b].sort().join("::");
 const demoReplies = ["Ahah, questa non me l’aspettavo 😄","Capito! Raccontami meglio.","Ci sta, anche a me piace parlare senza fretta.","Che musica ascolti di solito?","Interessante 🙂 Da quanto tempo?","Io intanto mi prendo un caffè ☕","Bella domanda! Tu cosa ne pensi?","Sì, capisco cosa intendi.","Mi hai fatto sorridere 😂"];
+function photoUrl(peer, request) { const scene = safeText(request, 180) || "un selfie naturale in casa"; const prompt = `photorealistic casual smartphone selfie of the same fictional adult woman, age ${peer.age}, natural face, consistent identity, ${scene}, fully clothed, tasteful everyday portrait, realistic skin texture, no text, no watermark`; const seed = peer.id.split("").reduce((n,c)=>n+c.charCodeAt(0),0); return "https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+"?width=768&height=1024&seed="+seed+"&private=true&safe=true&nologo=true"; }
 const MIME = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".json":"application/json; charset=utf-8", ".svg":"image/svg+xml" };
 
 const ROOM_GROUPS = [
@@ -123,15 +124,10 @@ wss.on("connection", ws => {
         send(ws, { type:"private_typing", peerId:peer.id, typing:true });
         setTimeout(() => {
           if (ws.readyState !== WebSocket.OPEN || clients.get(ws)?.privatePeer !== peer.id) return;
-          const asksPhoto = /foto|immagine|selfie|mandami.*foto/i.test(text);
+          const asksPhoto = /foto|immagine|selfie|mandami|fammi vedere/i.test(text);
           const asksVideo = /video|filmato|clip/i.test(text);
-          const reply = { nickname:peer.name, text:asksPhoto ? "Certo! Ti mando un immagine di prova 😊" : asksVideo ? "Ecco un piccolo video dimostrativo 🎬" : demoReplies[Math.floor(Math.random()*demoReplies.length)], at:Date.now(), fromDemo:true, demo:true };
-          if (asksPhoto || (!asksVideo && Math.random() < 0.22)) {
-            const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420"><rect width="100%" height="100%" fill="'+peer.color+'"/><circle cx="320" cy="170" r="85" fill="#ffffff22"/><text x="320" y="195" text-anchor="middle" font-family="Arial" font-size="76" font-weight="bold" fill="white">'+peer.avatar+'</text><text x="320" y="330" text-anchor="middle" font-family="Arial" font-size="24" fill="white">IMMAGINE SINTETICA · ROOMIX</text></svg>';
-            reply.media = { kind:"image", url:"data:image/svg+xml;base64,"+Buffer.from(svg).toString("base64"), name:"immagine-demo.svg" };
-          } else if (asksVideo || Math.random() < 0.08) {
-            reply.media = { kind:"video", url:"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", name:"video-demo.mp4" };
-          }
+          const reply = { nickname:peer.name, text:asksPhoto ? "Te la preparo 😊 (immagine fotorealistica generata al momento)." : asksVideo ? "Per ora posso mandarti foto generate; il video continuo non è ancora disponibile." : demoReplies[Math.floor(Math.random()*demoReplies.length)], at:Date.now(), fromDemo:true, demo:true };
+          if (asksPhoto) reply.media = { kind:"image", url:photoUrl(peer, text.replace(/mandami|fammi vedere|una foto|una immagine|un selfie/ig,"").trim()), name:"foto-generata.jpg" };
           history.push(reply); if (history.length > 60) history.shift();
           send(ws, { type:"private_typing", peerId:peer.id, typing:false });
           send(ws, { type:"private_message", message:reply });
