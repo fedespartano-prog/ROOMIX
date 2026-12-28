@@ -88,7 +88,8 @@ wss.on("connection", ws => {
     if (!client) return;
     if (data.type === "private_open") {
       const peer = demoProfiles.find(p => p.id === data.peerId);
-      if (!peer || !client.nickname) return send(ws, { type:"error", message:"Profilo di prova non disponibile." });
+      if (!client.nickname) client.nickname = safeText(data.nickname, 24);
+      if (!peer || client.nickname.length < 2) return send(ws, { type:"error", message:"Inserisci un nickname valido per aprire la chat privata." });
       client.privatePeer = peer.id;
       const key = privateKey(client.nickname, peer.id);
       if (!privateHistories.has(key)) privateHistories.set(key, []);
@@ -122,6 +123,12 @@ wss.on("connection", ws => {
         setTimeout(() => {
           if (ws.readyState !== WebSocket.OPEN || clients.get(ws)?.privatePeer !== peer.id) return;
           const reply = { nickname:peer.name, text:demoReplies[Math.floor(Math.random()*demoReplies.length)], at:Date.now(), fromDemo:true, demo:true };
+          if (Math.random() < 0.22) {
+            const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420"><rect width="100%" height="100%" fill="'+peer.color+'"/><circle cx="320" cy="170" r="85" fill="#ffffff22"/><text x="320" y="195" text-anchor="middle" font-family="Arial" font-size="76" font-weight="bold" fill="white">'+peer.avatar+'</text><text x="320" y="330" text-anchor="middle" font-family="Arial" font-size="24" fill="white">FOTO DI PROVA · ROOMIX</text></svg>';
+            reply.media = { kind:"image", url:"data:image/svg+xml;base64,"+Buffer.from(svg).toString("base64"), name:"foto-demo.svg" };
+          } else if (Math.random() < 0.08) {
+            reply.media = { kind:"video", url:"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", name:"video-demo.mp4" };
+          }
           history.push(reply); if (history.length > 60) history.shift();
           send(ws, { type:"private_typing", peerId:peer.id, typing:false });
           send(ws, { type:"private_message", message:reply });
